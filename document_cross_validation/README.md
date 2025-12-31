@@ -4,8 +4,9 @@
 
 ## 주요 기능
 
-### 1. 다중 문서 파싱
+### 1. 다중 문서 파싱 (텍스트 및 이미지 PDF 지원)
 - **사업자등록증**: 사업자등록번호, 상호, 주소, 업태, 종목 등 추출
+  - **OCR 지원**: 스캔된 이미지 사업자등록증 자동 인식
 - **견적서**: 공급자/공급받는자 정보, 품목, 금액 정보 추출
 - **거래명세서**: 거래 정보, 품목, 금액 정보 추출
 - **검수서**: 검수 정보, 품목, 금액, 검수 결과 추출
@@ -55,12 +56,18 @@ document_cross_validation/
 │   ├── cli_validator.py           # CLI 인터페이스
 │   └── gui_validator.py           # GUI 인터페이스
 │
+├── utils/                          # 유틸리티
+│   ├── __init__.py
+│   └── ocr_processor.py           # OCR 처리기
+│
 ├── tests/                          # 테스트
 │   ├── __init__.py
 │   └── test_validators.py
 │
 ├── __init__.py
-└── document_cross_validator.py    # 메인 시스템
+├── document_cross_validator.py    # 메인 시스템
+├── README.md
+└── OCR_GUIDE.md                   # OCR 설치 가이드
 ```
 
 ## 설치 방법
@@ -69,11 +76,27 @@ document_cross_validation/
 - Python 3.8 이상
 - pip 패키지 관리자
 
-### 2. 의존성 설치
+### 2. 기본 패키지 설치
 
 ```bash
+# 기본 PDF 처리
 pip install pdfplumber
 ```
+
+### 3. OCR 지원 (이미지 PDF 처리)
+
+**Python 패키지:**
+```bash
+pip install pytesseract pillow
+```
+
+**Tesseract OCR 엔진:**
+- **Windows**: [Tesseract 다운로드](https://github.com/UB-Mannheim/tesseract/wiki)
+  - 설치 시 **Korean 언어 데이터** 선택 필수
+- **macOS**: `brew install tesseract tesseract-lang`
+- **Linux**: `sudo apt-get install tesseract-ocr tesseract-ocr-kor`
+
+**상세 설치 가이드**: [OCR_GUIDE.md](OCR_GUIDE.md) 참조
 
 ## 사용 방법
 

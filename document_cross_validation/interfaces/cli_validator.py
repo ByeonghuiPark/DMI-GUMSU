@@ -60,6 +60,15 @@ def main():
                        action='store_true',
                        help='상세 정보 출력')
 
+    # OCR 옵션
+    parser.add_argument('--no-ocr',
+                       action='store_true',
+                       help='OCR 비활성화 (이미지 PDF 처리 안함)')
+
+    parser.add_argument('--tesseract-path',
+                       type=str,
+                       help='Tesseract 실행 파일 경로 (예: C:\\Program Files\\Tesseract-OCR\\tesseract.exe)')
+
     args = parser.parse_args()
 
     # 최소 1개의 문서가 제공되었는지 확인
@@ -80,7 +89,11 @@ def main():
             sys.exit(1)
 
     # 검증 시스템 초기화
-    validator = DocumentCrossValidator()
+    use_ocr = not args.no_ocr
+    validator = DocumentCrossValidator(
+        use_ocr=use_ocr,
+        tesseract_path=args.tesseract_path
+    )
 
     print("=" * 60)
     print("문서 교차 검증 시스템".center(60))

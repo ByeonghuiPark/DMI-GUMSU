@@ -13,12 +13,32 @@ import pdfplumber
 class BaseParser(ABC):
     """PDF 문서 파서 기본 클래스"""
 
-    def __init__(self):
+    def __init__(self, use_ocr: bool = True, tesseract_path: Optional[str] = None):
+        """
+        기본 파서 초기화
+
+        Args:
+            use_ocr: OCR 사용 여부 (이미지 PDF인 경우)
+            tesseract_path: Tesseract 실행 파일 경로
+        """
         self.raw_text: Optional[str] = None
+        self.use_ocr = use_ocr
+        self.tesseract_path = tesseract_path
+        self.ocr_processor = None
+
+        # OCR이 필요한 경우에만 초기화
+        if use_ocr:
+            try:
+                from ..utils.ocr_processor import OCRProcessor
+                self.ocr_processor = OCRProcessor(tesseract_path=tesseract_path)
+            except ImportError:
+                print("경고: OCR 사용을 위해 pytesseract와 Pillow를 설치하세요.")
+                print("pip install pytesseract pillow")
+                self.use_ocr = False
 
     def extract_text_from_pdf(self, file_path: str) -> str:
         """
-        PDF 파일에서 텍스트 추출
+        PDF 파일에서 텍스트 추출 (OCR 자동 감지)
 
         Args:
             file_path: PDF 파일 경로
@@ -27,6 +47,14 @@ class BaseParser(ABC):
             추출된 전체 텍스트
         """
         try:
+            # OCR 사용 가능하면 OCR 프로세서 사용
+            if self.use_ocr and self.ocr_processor:
+                self.raw_text = self.ocr_processor.extract_text_from_pdf(
+                    file_path, use_ocr=True
+                )
+                return self.raw_text
+
+            # 기본 텍스트 추출
             with pdfplumber.open(file_path) as pdf:
                 pages_text = []
                 for page in pdf.pages:
@@ -35,6 +63,12 @@ class BaseParser(ABC):
                         pages_text.append(text)
 
                 self.raw_text = "\n".join(pages_text)
+
+                # 텍스트가 거의 없는 경우 경고
+                if not self.raw_text or len(self.raw_text.strip()) < 20:
+                    print("경고: PDF에서 추출된 텍스트가 매우 적습니다.")
+                    print("이미지 PDF인 경우 OCR을 사용하세요: use_ocr=True")
+
                 return self.raw_text
         except Exception as e:
             raise ValueError(f"PDF 파일 읽기 실패: {str(e)}")

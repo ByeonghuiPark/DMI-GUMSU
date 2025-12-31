@@ -26,12 +26,26 @@ from .reports import ValidationReportGenerator
 class DocumentCrossValidator:
     """문서 교차 검증 시스템"""
 
-    def __init__(self):
-        """초기화"""
-        self.business_reg_parser = BusinessRegistrationParser()
-        self.quote_parser = QuoteParser()
-        self.transaction_parser = TransactionStatementParser()
-        self.inspection_parser = InspectionCertificateParser()
+    def __init__(self, use_ocr: bool = True, tesseract_path: Optional[str] = None):
+        """
+        초기화
+
+        Args:
+            use_ocr: OCR 사용 여부 (이미지 PDF 처리)
+            tesseract_path: Tesseract 실행 파일 경로 (선택사항)
+        """
+        self.business_reg_parser = BusinessRegistrationParser(
+            use_ocr=use_ocr, tesseract_path=tesseract_path
+        )
+        self.quote_parser = QuoteParser(
+            use_ocr=use_ocr, tesseract_path=tesseract_path
+        )
+        self.transaction_parser = TransactionStatementParser(
+            use_ocr=use_ocr, tesseract_path=tesseract_path
+        )
+        self.inspection_parser = InspectionCertificateParser(
+            use_ocr=use_ocr, tesseract_path=tesseract_path
+        )
         self.validator = CrossValidator()
         self.report_generator = ValidationReportGenerator()
 
